@@ -8,3 +8,5 @@ use App\Training\Routes as ExampleRoutes;
 Route::redirect('/modules/crm', '/modules/crm/examples')
     ->middleware(['auth', 'can:access CRM'])->name('modules.crm.index');
 ExampleRoutes::register('CRM', 'crm');
+
+require __DIR__.'/leads.php';
