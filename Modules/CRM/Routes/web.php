@@ -10,3 +10,4 @@ Route::redirect('/modules/crm', '/modules/crm/examples')
 ExampleRoutes::register('CRM', 'crm');
 
 require __DIR__.'/leads.php';
+require __DIR__.'/pipeline_activities.php';
