@@ -46,6 +46,39 @@
 - **Quyền phạm vi đọc, Stale & Đồng thời (6 ca):** không trả hồ sơ ngoài phạm vi quyền đọc, đổi hồ sơ → `expired`, 2 người duyệt merge đồng thời (`409`), retry trùng key.
 - **Lỗi vận hành & Từ chối (4 ca):** AI service down / timeout → vẫn thao tác tra cứu/merge thủ công bình thường; từ chối đề nghị có lưu lý do.
 
+| Test ID | Nhóm kiểm thử | Nội dung kiểm thử | Kết quả mong đợi |
+|---|---|---|---|
+| AI02-01 | Happy path | Tìm kiếm khách hàng trùng email | Trả về Top-k phù hợp |
+| AI02-02 | Happy path | Tìm kiếm khách hàng trùng số điện thoại | Hiển thị kết quả nghi trùng |
+| AI02-03 | Happy path | Kiểm tra matched_fields | Hiển thị trường khớp |
+| AI02-04 | Happy path | Kiểm tra differences | Hiển thị thông tin khác nhau |
+| AI02-05 | Happy path | Xem trước hợp nhất | Chỉ preview, không tự xóa |
+| AI02-06 | Happy path | Người dùng chỉ thực hiện hợp nhất sau khi người dùng xác nhận; kiểm tra quyền và phiên bản hồ sơ trước khi thực hiện; không tự động xóa dữ liệu. | Thực hiện theo quyền và xác nhận |
+| AI02-07 | Ca khó | Hai bản ghi có tên tiếng Việt giống nhau nhưng một bản có dấu, một bản không dấu | Xếp hạng đúng bản ghi nghi trùng khi có đủ thông tin đối chiếu; hiển thị trường khớp |
+| AI02-08 | Ca khó | Hai người dùng chung email nhưng họ tên và số điện thoại khác nhau | Không tự kết luận là cùng một người chỉ dựa vào email |
+| AI02-09 | Ca khó | Khách hàng đổi số điện thoại nhưng email và thông tin khác phù hợp | Xếp hạng bản ghi nghi trùng, hiển thị SĐT khác nhau |
+| AI02-10 | Ca khó | Hai khách hàng trùng họ tên nhưng email và SĐT khác nhau | Phân biệt hai người, không tự động gộp |
+| AI02-11 | Ca khó | Hai công ty thuộc cùng tập đoàn nhưng là hai công ty con khác nhau | Không kết luận trùng chỉ vì có quan hệ công ty mẹ - công ty con |
+| AI02-12 | Ca khó kết hợp | Tên không dấu kết hợp với số điện thoại đã thay đổi | Đối chiếu thêm email và địa chỉ; hiển thị khác biệt chính xác |
+| AI02-13 | Ca khó kết hợp | Trùng tên và cùng công ty nhưng email, SĐT khác nhau | Không mặc định hai bản ghi là cùng khách hàng |
+| AI02-14 | Ca khó kết hợp | Dùng chung email kết hợp với tên khác nhau và SĐT khác nhau | Không tự động xác định trùng; thể hiện bằng chứng mâu thuẫn |
+| AI02-15 | Ca khó kết hợp | Tên không dấu, đổi SĐT và có cùng công ty | Đối chiếu các trường còn lại; không tự động hợp nhất khi chưa đủ bằng chứng |
+| AI02-16 | Ca khó kết hợp | Trùng tên, cùng công ty nhưng địa chỉ và SĐT khác nhau | Phân biệt trường hợp trùng thông tin bề ngoài với khách hàng thực sự trùng |
+| AI02-17 | No-match | Tìm kiếm khách hàng nhưng không có bản ghi nào phù hợp | Trả về `matches = []`, không đề xuất bản ghi trùng |
+| AI02-18 | Abstain | Có nhiều bản ghi tương tự nhưng bằng chứng không đủ để xác định trùng | Trả về `abstained`, không tự động kết luận trùng |
+| AI02-19 | No-match | Tìm kiếm khách hàng mới chưa từng xuất hiện trong hệ thống | Trả về `matches = []`, không tạo kết quả trùng giả |
+| AI02-20 | Abstain | Thông tin đầu vào thiếu hoặc không đủ chất lượng để so sánh | Trả về `abstained` và ghi nhận lý do không đủ bằng chứng |
+| AI02-21 | Quyền đọc | Người dùng tìm kiếm nhưng có bản ghi nằm ngoài phạm vi quyền đọc | Không trả về thông tin hoặc dữ liệu của bản ghi không được phép đọc |
+| AI02-22 | Quyền đọc | Quyền đọc của người dùng bị thu hồi trong quá trình xử lý yêu cầu | Hệ thống kiểm tra lại quyền và từ chối trả dữ liệu không còn được phép truy cập |
+| AI02-23 | Stale | Hồ sơ nguồn bị thay đổi sau khi tạo kết quả preview | Trả về trạng thái `expired`, yêu cầu tạo preview mới |
+| AI02-24 | Đồng thời | Hai người dùng cùng xác nhận hợp nhất một cặp hồ sơ | Chỉ một yêu cầu thành công; yêu cầu còn lại nhận lỗi `409 Conflict` |
+| AI02-25 | Retry | Gửi lại yêu cầu hợp nhất với cùng idempotency key và cùng dữ liệu | Không thực hiện hợp nhất hai lần; trả về kết quả nhất quán |
+| AI02-26 | Retry | Sử dụng lại idempotency key cho một yêu cầu có dữ liệu khác | Từ chối yêu cầu và thông báo xung đột key |
+| AI02-27 | Lỗi vận hành | AI service bị ngừng hoạt động khi người dùng tìm kiếm khách hàng | Thông báo AI tạm thời không khả dụng; người dùng vẫn tra cứu thủ công bình thường |
+| AI02-28 | Lỗi vận hành | AI service phản hồi quá thời gian chờ (timeout) | Ghi nhận trạng thái lỗi, mã theo dõi và cơ chế retry an toàn; không làm gián đoạn quy trình thủ công |
+| AI02-29 | Từ chối | Người dùng từ chối đề nghị hợp nhất và nhập lý do | Lưu lý do từ chối, người dùng không bị buộc phải hợp nhất |
+| AI02-30 | Từ chối | Người dùng từ chối đề nghị hợp nhất nhưng không nhập lý do | Yêu cầu nhập lý do trước khi ghi nhận việc từ chối |
+
 ---
 
 ## 4. Kiểm thử Cô lập Mạng & Vận hành Thực (`SYS-04` & `LOCAL-03` — Gate G4)
