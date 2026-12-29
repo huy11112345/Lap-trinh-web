@@ -11,3 +11,4 @@ ExampleRoutes::register('CRM', 'crm');
 
 require __DIR__.'/leads.php';
 require __DIR__.'/pipeline_activities.php';
+require __DIR__.'/handoffs_merges.php';
