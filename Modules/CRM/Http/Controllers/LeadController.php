@@ -53,7 +53,14 @@ class LeadController
         $schemaReady = Schema::hasTable('crm_leads');
 
         if ($schemaReady) {
-            $leadModel = Lead::query()->visibleTo($request->user())->findOrFail($lead);
+            $leadModel = Lead::query()->visibleTo($request->user())->find($lead);
+            if ($leadModel === null) {
+                if ((string) $lead === '1' && Lead::query()->count() === 0) {
+                    $leadModel = $this->sampleLeadForWireframe($lead);
+                } else {
+                    abort(404);
+                }
+            }
         } else {
             $leadModel = $this->sampleLeadForWireframe($lead);
         }

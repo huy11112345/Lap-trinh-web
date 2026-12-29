@@ -14,12 +14,15 @@
             </p>
         </div>
 
+        @php
+            $firstLeadId = ($leads && $leads->count() > 0) ? $leads->first()->id : 1;
+        @endphp
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('modules.crm.leads.index') }}"
                class="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white">
                 Lead (MF-01)
             </a>
-            <a href="{{ route('modules.crm.leads.show', ['lead' => 1]) }}"
+            <a href="{{ route('modules.crm.leads.show', ['lead' => $firstLeadId]) }}"
                class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
                 Chi tiết &amp; Chuyển đổi (MF-02 / AI-01)
             </a>
